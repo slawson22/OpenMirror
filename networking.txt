@@ -1,0 +1,199 @@
+----------------------
+Chapter 1
+----------------------
+
+
+
+
+
+networking model (pg 16)
+comprehensive set of documetns 
+
+RFC (request for comment) (pg 18)
+
+protocols (pg 16)
+set of rules, procedures that govern activity or data exchange / communicate
+
+same layer interaction
+devices on the same layer - PCA -> web server, PCB -> web app
+
+adjacent layer interaction
+devices in layer lower assist devices on layers above to communicate
+
+encapsulation (de-encapsulation: opposite)
+process of putting headers (or trailers) around data
+
+TCP - Transmission Control Protocol
+UDP - User Datagram Protocol
+
+TCP IP Model (pg 18,19)
+Application
+Transport
+Internet
+Data Link
+
+Application -> web server, web application -> Data
+Transport -> TCP / UDP -> segment
+Internet -> IP -> packet 
+Data Link / Ethernet -> frame
+
+LH/LT - link header/trailer
+
+OSI Model (pg 29)
+Application -> L7PDU
+Presentation -> L6PDU
+Session -> L5PDU
+Transport -> L4PDU
+Internet/Network -> L3PDU
+Data Link -> L2PDU
+Physical 
+
+PDU - Processing Data Unit: used in OSI encapsulation
+
+----------------------
+Chapter 2 - Ethernet LAN
+----------------------
+
+
+
+Ethernet (pg 35)
+- family of LAN standards that define phys and data link layers
+
+LAN - Local Area Network (pg 32)
+connects nearby devices: same room, same building, same campus
+
+WAN - wide area network
+- far apart: different cities, different countries
+
+Ethernet LAN 
+- uses cables for links between nodes (wired LANS) 
+
+Wireless LAN - radio waves
+
+SOHO - small office / home office
+
+LAN Switch - provides phys ports for cables to connect (pg 35)
+Ethernet Cables - cable conform to eth std
+
+Wireless Ethernet - defined by IEEE (802.11) (pg 35)
+
+
+PC1 wants to send to PC2 in different network
+PC2 is not in the same network
+PC1 sends to default gateway
+
+data | ip | eth
+
+
+dest: 192.168.0.23 | next hop 
+
+
+
+
+
+----------------------
+Chapter 7 - Configure Switch
+----------------------
+
+
+**global configuration settings
+
+interface range: 
+interface range fa0/1 - 5
+
+
+Interface configurations (config -if)
+--> description [text] -- description
+--> speed auto | 10 | 100 | 1000 -- speed settings
+--> duplex auto | full | half -- duplex settings
+--> shutdown / no shutdown -- administration shutdown
+
+
+tables
+- show interfaces [interface] 
+- show interfaces [interface] status
+
+
+Auto-Negotiation Rules
+If switches receives no auto negotiation msgs, it uses (FLP) fast link pulses sent out of band over twisted pair cables to advertise speed and duplex before frames start flowing
+
+SW1		SW2			Result - works
+speed: auto	speed:	auto		100
+duplex: auto	duplex:	auto		Full
+
+SW1		SW2			Result - works
+speed: 100	speed:	100		100
+duplex: full	duplex:	full		Full
+
+SW1		SW2			Result - works
+speed: 100	speed:	auto		100
+duplex: half	duplex:	auto		Half
+
+SW1		SW2			Result - mismatch
+speed: 100	speed:	auto		100
+duplex: full	duplex:	auto		Half
+
+** SW2 senses 100mpbs elec signal and matches 100mpbs, but because
+no FLP capability, falls back to Half
+
+
+Interface Status Codes
+Line Status	Protocol	Status		Reason
+Ad Down		down		disabled	Shutdown command configured
+down		down		notconnect	No cable, bad cable
+up		down		notconnect	not expected
+down		down (dis)	err-disabled	Port Security disabled line
+up		up		connected	Working
+
+
+
+Error
+Runts: 
+frames did not meet min frame size
+
+Giants: 
+frames exceed max frame size
+
+Input errors:
+counter total of errors (runts, giants, no buffer, CRC, frame, etc)
+
+CRC: 
+recv frames that didn't pass FCS (caused by collisions)
+
+Frame:
+recv frames that have illegal format
+
+Packets Output: 
+Total number of packets forward out of frame
+
+Output Errors:
+total number of packets tried to transmit, but failed
+
+Collisions: 
+Count of all collisions
+
+Late Collisions:
+subset of all collisiosn that occur when the interface is transmitting
+
+
+
+
+
+
+
+
+
+----------------------
+Chapter 8 - VLAN Concepts
+----------------------
+
+
+VLAN trunking
+creates one link between swtiches that supports multiple vlans
+
+VLAN tagging
+Frane attached to existing frame to delineate to VLAN
+
+802.1Q
+inserts a 4 byte header into original frame header (12 bit VLAN ID field)
+
