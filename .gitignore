@@ -1,0 +1,21 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies & build output
+/vendor/
+/node_modules/
+/dev_vue/dist/
+
+# Logs, caches & temp files
+*.log
+.tmp/
+__pycache__/
+*.py[cod]
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

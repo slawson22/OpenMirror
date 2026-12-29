@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="admin-key" content="{{ key }}"><title>LocalLink — PC dashboard</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/admin.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="mark">↔</span> LocalLink <span class="muted">/ PC</span></div><span class="status"><i></i> Local server</span></header>
+<main>
+<div class="intro"><h1>Connect your phone.</h1><p>Pair on your local network or use a USB loopback tunnel.</p></div>
+<div class="layout">
+<section class="card connect">
+<h2>Connect a phone</h2>
+{% if not usb_only %}
+<label>Wi-Fi connection</label>
+{% for url in urls %}<div class="address"><code>{{ url }}</code><button class="secondary copy" data-copy="{{ url }}">Copy</button></div>{% else %}<p class="muted">No LAN address detected. Run ipconfig and use your PC's IPv4 address, port {{ phone_port }}.</p>{% endfor %}
+<p class="hint">Open an address above in your phone browser on the same Wi-Fi.</p>
+{% endif %}
+<label>USB loopback</label>
+<div class="address"><code>http://127.0.0.1:{{ phone_port }}</code><button class="secondary copy" data-copy="http://127.0.0.1:{{ phone_port }}">Copy</button></div>
+<details><summary>Enable ADB reverse</summary><p>Authorize USB debugging on your Android phone, then run:</p><pre>adb devices
+adb reverse tcp:{{ phone_port }} tcp:{{ phone_port }}</pre><p>Open the USB link on the phone. When finished:</p><pre>adb reverse --remove tcp:{{ phone_port }}</pre></details>
+<div class="qr-panel">
+<div>
+<h3>Scan to connect</h3>
+<p class="hint">Scan with your phone's camera to open the pairing page. Enter the code below, then approve on this PC.</p>
+<label for="qrAddress">Connection address</label>
+<select id="qrAddress">
+{% for option in qr_options %}<option value="{{ option.ip }}" data-mode="{{ option.mode }}" data-url="{{ option.url }}">{{ option.mode }} · {{ option.url }}</option>{% endfor %}
+</select>
+<p id="qrHint" class="hint">{% if qr_options[0].ip == "127.0.0.1" %}Enable ADB reverse before scanning this USB link.{% else %}Your phone and PC must be on the same Wi-Fi or local network.{% endif %}</p>
+</div>
+<div class="qr-frame"><img id="qrImage" src="/qr/{{ qr_options[0].ip }}" alt="QR code for {{ qr_options[0].url }}" width="232" height="232"><span id="qrUrl">{{ qr_options[0].url }}</span></div>
+</div>
+<div class="pairing"><div><label>Pairing code</label><div id="pin" class="pin">——————</div></div><button id="rotate" class="secondary">New code</button></div>
+</section>
+<section class="card devices"><div class="sectionhead"><h2>Phone sessions</h2><span id="count" class="pill">0</span></div><p class="hint">Approve devices you recognize. Approved phones can test the connection.</p><div id="devices" class="device-list"><div class="empty">Waiting for a phone to pair.</div></div></section>
+<section class="card screen"><div class="sectionhead"><h2>Android screen preview</h2><span id="previewStatus" class="pill">Stopped</span></div>
+<p class="hint">Requires Android USB debugging or authorized wireless ADB. Preview only; no sound or remote control.</p>
+<details class="wireless"><summary>Pair or connect over Wi-Fi (Android 11+)</summary>
+<p class="hint">On the phone open Developer options, then Wireless debugging. Pair uses the address and code from "Pair device with pairing code". Connect uses the address on the main Wireless debugging screen, which has a different port. Pairing is needed once; the connect port changes when Wireless debugging restarts.</p>
+<div class="toolbar"><input id="pairEndpoint" placeholder="Pairing address, 192.168.1.20:37099" autocomplete="off" aria-label="Pairing address"><input id="pairCode" class="code" placeholder="Code" maxlength="6" inputmode="numeric" autocomplete="off" aria-label="Pairing code"><button id="pairBtn" class="secondary">Pair</button></div>
+<div class="toolbar"><input id="connectEndpoint" placeholder="Connect address, 192.168.1.20:41233" autocomplete="off" aria-label="Connect address"><button id="connectBtn" class="secondary">Connect</button></div>
+</details>
+<div class="toolbar"><select id="adbDevices" aria-label="ADB device"><option value="">Select an Android device</option></select><button id="scan" class="secondary">Find devices</button><button id="start" disabled>Start preview</button><button id="stop" class="secondary" disabled>Stop</button></div>
+<div class="toolbar mirror-row"><button id="mirror" disabled{% if not scrcpy_available %} title="scrcpy not found"{% endif %}>Live mirror window</button><label class="check"><input type="checkbox" id="viewOnly"> View only (no touch control)</label></div>
+<p class="hint">{% if scrcpy_available %}Live mirror opens a smooth real-time window using scrcpy. Close that window to stop it. The snapshot preview below is a separate, slower view.{% else %}Live mirroring needs scrcpy, which was not found. Install it with <code>{{ scrcpy_hint }}</code>, then restart LocalLink.{% endif %}</p>
+<p id="adbNote" class="hint">{% if not adb_available %}ADB was not found. Install Android Platform Tools, then restart LocalLink.{% else %}Connect an authorized device and select Find devices.{% endif %}</p>
+<div class="viewer" id="viewer"><div id="placeholder"><div class="phone-outline"></div><p>No preview active</p></div><img id="frame" alt="Live Android screen preview" hidden></div>
+</section>
+<section class="card instances"><div class="sectionhead"><h2>Running LocalLink copies</h2><span id="instCount" class="pill">—</span></div>
+<p class="hint">Two copies on the same ports split phone pairing between them. This lists other LocalLink copies on this PC (never this one) and can stop them. Nothing else is touched.</p>
+<div class="toolbar"><button id="instSearch" class="secondary">Search</button><button id="instKillAll" class="secondary" disabled>Kill all others</button></div>
+<div id="instList" class="device-list"><div class="empty">Click Search to look for other copies.</div></div></section>
+</div>
+<footer>Local only · No accounts · No recording · Stop the app to end all sessions.</footer>
+</main><div id="toast" role="status" aria-live="polite"></div>
+</body></html>
